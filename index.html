@@ -1,0 +1,1209 @@
+ 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dragoo Services – Pool Log</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f3f4f6;color:#111827}
+    header{background:#0f172a;color:#f9fafb;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:10}
+    header h1{margin:0;font-size:18px;color:#38bdf8}
+    header small{display:block;font-size:11px;color:#93c5fd}
+    #header-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+    button{cursor:pointer;border-radius:999px;border:none;padding:6px 10px;font-size:12px;font-weight:600;transition:.15s}
+    .small{padding:4px 8px;font-size:11px}
+    .btn-primary{background:#2563eb;color:#fff}
+    .btn-primary:hover{background:#1d4ed8}
+    .btn-secondary{background:#e5e7eb;color:#111827}
+    .btn-secondary:hover{background:#d1d5db}
+    .btn-danger{background:#dc2626;color:#fff}
+    .btn-danger:hover{background:#b91c1c}
+    #app{display:flex;min-height:calc(100vh - 56px)}
+    #clients-panel{width:280px;max-width:100%;background:#fff;border-right:1px solid #e5e7eb;display:flex;flex-direction:column}
+    #clients-panel h2{margin:8px 12px 2px;font-size:14px;color:#2563eb}
+    #clients-filter-label{margin:0 12px 6px;font-size:11px;color:#6b7280}
+    #clients-list{flex:1;overflow-y:auto;padding-bottom:8px}
+    .route-day-header{padding:4px 10px;font-size:11px;font-weight:700;text-transform:uppercase;color:#6b7280;background:#f9fafb;border-top:1px solid #e5e7eb;border-bottom:1px solid #e5e7eb}
+    .client-item{padding:6px 10px;border-bottom:1px solid #f3f4f6;font-size:13px;cursor:pointer}
+    .client-item:hover{background:#f3f4f6}
+    .client-item.active{background:#dbeafe;font-weight:700;border-left:4px solid #2563eb}
+    .client-meta{font-size:11px;color:#6b7280}
+    #client-form,#backup-panel{padding:8px 12px;border-top:1px solid #e5e7eb}
+    #client-form label,#backup-panel label{display:block;font-size:11px;margin-top:6px;margin-bottom:2px;color:#4b5563}
+    #client-form input,#client-form textarea,#client-form select{width:100%;padding:4px 6px;font-size:12px;border:1px solid #d1d5db;border-radius:4px}
+    #client-form textarea{resize:vertical;min-height:40px}
+    #main-panel{flex:1;padding:10px 12px 32px;overflow-y:auto}
+    .section-card{background:#fff;padding:10px 12px;border-radius:10px;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:10px;border-left:4px solid #2563eb}
+    .section-card h2{margin:0 0 4px;font-size:16px}
+    .section-card h3{margin:0 0 4px;font-size:14px}
+    .section-card small{font-size:11px;color:#6b7280}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px 10px;margin-top:6px;margin-bottom:6px}
+    .field{display:flex;flex-direction:column;font-size:11px}
+    .field label{margin-bottom:1px;color:#4b5563}
+    .field input,.field textarea,.field select{padding:4px 6px;border-radius:4px;border:1px solid #d1d5db;font-size:12px}
+    .field textarea{resize:vertical;min-height:46px}
+    .badge{display:inline-block;font-size:10px;padding:2px 6px;border-radius:999px;border:1px solid #bae6fd;background:#ecfeff;color:#075985;margin-right:4px}
+    .visits-table{width:100%;border-collapse:collapse;font-size:12px}
+    .visits-table th,.visits-table td{border:1px solid #e5e7eb;padding:4px 6px;vertical-align:top}
+    .visits-table th{background:#2563eb;color:#fff;font-size:11px}
+    .pill-work{display:inline-block;padding:2px 6px;border-radius:999px;border:1px solid #d1d5db;font-size:10px;margin:1px 4px 1px 0;cursor:pointer;background:#f3f4f6}
+    .pill-work.done{background:#dcfce7;border-color:#86efac;color:#166534}
+    .footer-note{font-size:11px;color:#6b7280;margin-top:4px}
+    .photo-thumb{width:60px;height:60px;border-radius:6px;object-fit:cover;margin-right:4px;margin-bottom:4px;border:1px solid #e5e7eb}
+    textarea{font-family:inherit}
+    @media (max-width:800px){#app{flex-direction:column}#clients-panel{width:100%;max-height:50vh}#main-panel{min-height:50vh}}
+  </style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Dragoo Services</h1>
+    <small>Private pool log – Clients, Chemistry, Photos, Reports</small>
+  </div>
+  <div id="header-right">
+    <button id="today-route-btn" class="small btn-secondary" type="button">Today’s Route</button>
+    <button id="daily-chem-view-btn" class="small btn-secondary" type="button">Daily Chem</button>
+    <button id="phos-view-btn" class="small btn-secondary" type="button">Phosphates</button>
+    <button id="ch-view-btn" class="small btn-secondary" type="button">Calcium</button>
+    <button id="calculator-view-btn" class="small btn-secondary" type="button">Pool Calculator</button>
+    <button id="assistant-view-btn" class="small btn-secondary" type="button">Lee Assistant</button>
+    <span style="font-size:11px;color:#93c5fd;">v3.0 – Option B</span>
+  </div>
+</header>
+
+<div id="app">
+  <!-- LEFT: CLIENTS -->
+  <aside id="clients-panel">
+    <h2>Clients</h2>
+    <small id="clients-filter-label">Showing: All route days</small>
+    <div id="clients-list"></div>
+
+    <div id="client-form">
+      <h3 style="font-size:13px;margin:0 0 4px;">Add / Edit Client</h3>
+      <label for="client-name">Name</label>
+      <input id="client-name" type="text" placeholder="Client name">
+      <label for="client-address">Address</label>
+      <input id="client-address" type="text" placeholder="Address">
+      <label for="client-day">Service Day</label>
+      <select id="client-day">
+        <option value="">Unassigned</option>
+        <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+        <option>Thursday</option><option>Friday</option>
+      </select>
+      <label for="client-notes">Notes</label>
+      <textarea id="client-notes" placeholder="Gate code, pets, etc."></textarea>
+      <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="save-client-btn" class="small btn-primary" type="button">Save Client</button>
+        <button id="new-client-btn" class="small btn-secondary" type="button">New</button>
+        <button id="delete-client-btn" class="small btn-danger" type="button" style="display:none;">Delete</button>
+      </div>
+      <small id="client-form-status" style="display:block;margin-top:4px;color:#6b7280;"></small>
+    </div>
+
+    <div id="backup-panel">
+      <h3 style="font-size:13px;margin:0 0 4px;">Backup / Restore</h3>
+      <button id="export-btn" class="small btn-secondary" type="button">Export JSON</button>
+      <label for="import-file">Import JSON</label>
+      <input id="import-file" type="file" accept=".json">
+      <small style="display:block;margin-top:4px;font-size:11px;">
+        Data is stored locally in this browser only. Export to move to another device.
+      </small>
+    </div>
+  </aside>
+
+  <!-- RIGHT: MAIN -->
+  <main id="main-panel">
+    <!-- Welcome -->
+    <div id="welcome">
+      <div class="section-card">
+        <h2>Welcome to Dragoo Services</h2>
+        <p style="font-size:13px;margin:4px 0 6px;">
+          Select or create a client on the left. Everything stays private on this device.
+        </p>
+        <ul style="font-size:12px;margin:0 0 4px 16px;">
+          <li>Per-client visits with SpinTouch + Taylor readings.</li>
+          <li>Built-in work checklist + custom work items.</li>
+          <li>Parts Needed + equipment photos per client.</li>
+          <li>Visit photos after cleaning.</li>
+          <li>One-button Service Report → copy text or Print to PDF.</li>
+          <li>Pool Calculator, Phos / CH / Daily Chem views, and Lee Assistant.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Client Detail -->
+    <div id="client-detail" style="display:none;">
+      <div class="section-card">
+        <h2 id="client-detail-name"></h2>
+        <div style="font-size:12px;color:#4b5563;margin-bottom:4px;">
+          <span id="client-detail-address"></span><br>
+          <span id="client-detail-notes"></span>
+        </div>
+        <div style="font-size:11px;margin-bottom:4px;">
+          <span class="badge">Service Day: <span id="client-detail-day">Unassigned</span></span>
+          <span id="last-filter-badge" class="badge">Last filter: —</span>
+          <span id="last-salt-badge" class="badge">Last salt cell: —</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px;">
+          <button id="open-maps-btn" class="small btn-secondary" type="button">Open in Google Maps</button>
+          <button id="navigate-maps-btn" class="small btn-secondary" type="button">Navigate to Client</button>
+          <button id="generate-report-btn" class="small btn-primary" type="button">Generate Service Report</button>
+        </div>
+        <div class="footer-note">
+          Address buttons use Google Maps in your browser or phone. Service report uses latest visit.
+        </div>
+      </div>
+
+      <!-- Parts & Equipment -->
+      <div class="section-card">
+        <h3>Parts Needed (per client)</h3>
+        <small>Use this to track replacements or repairs needed for this pool.</small>
+        <div class="grid">
+          <div class="field" style="grid-column:1/-1;">
+            <label for="parts-needed">Parts / Repairs</label>
+            <textarea id="parts-needed" placeholder="Example: New filter gauge, salt cell O-ring, Polaris tires..."></textarea>
+          </div>
+        </div>
+
+        <h3 style="margin-top:6px;">Equipment Photos</h3>
+        <small>Upload photos of equipment (heater, pump, filter, pad). Stored locally only.</small>
+        <div class="grid">
+          <div class="field">
+            <label for="equipment-photos-input">Upload / update equipment photos</label>
+            <input id="equipment-photos-input" type="file" accept="image/*" multiple>
+          </div>
+          <div class="field" style="grid-column:1/-1;">
+            <div id="equipment-photos-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visit Form -->
+      <div class="section-card">
+        <h3>Add Visit & Chemistry</h3>
+        <small>SpinTouch + Taylor readings, work done, photos, and visit status.</small>
+
+        <div class="grid">
+          <div class="field">
+            <label for="visit-date">Date</label>
+            <input type="date" id="visit-date">
+          </div>
+          <div class="field">
+            <label for="visit-status">Visit Status</label>
+            <select id="visit-status">
+              <option value="Completed">✅ Completed</option>
+              <option value="Skipped – Rain">⛔ Skipped – Rain</option>
+              <option value="Skipped – No Access">🔒 Skipped – No Access</option>
+              <option value="Partial Service">⚠️ Partial Service</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="visit-notes">General Notes</label>
+            <textarea id="visit-notes" placeholder="General notes for this visit."></textarea>
+          </div>
+          <div class="field">
+            <label for="visit-problems">Problems / Info</label>
+            <textarea id="visit-problems" placeholder="Heater codes, leaks, customer requests, follow-ups."></textarea>
+          </div>
+        </div>
+
+        <div class="grid">
+          <div class="field">
+            <label for="visit-chemicals">Chemicals Added (this visit)</label>
+            <textarea id="visit-chemicals" placeholder="Example: 1 gal 10% LC, 24 oz acid, 1 lb bicarb..."></textarea>
+          </div>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:8px 0;">
+
+        <h4 style="font-size:13px;margin:0 0 4px;">Work Completed</h4>
+        <small>Tap to mark items done. These are saved with this visit.</small>
+        <div id="work-completed-row" style="margin-top:6px;margin-bottom:4px;"></div>
+        <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
+          <input id="work-custom" type="text" placeholder="Add custom work item" style="flex:1;padding:4px 6px;border-radius:16px;border:1px solid #d1d5db;font-size:12px;">
+          <button id="work-add-btn" class="small btn-secondary" type="button">Add</button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #e5e7eb;margin:8px 0;">
+
+        <h4 style="font-size:13px;margin:0 0 4px;">SpinTouch Readings</h4>
+        <div class="grid">
+          <div class="field"><label for="st-fc">FC</label><input id="st-fc" type="number" step="0.1"></div>
+          <div class="field"><label for="st-ph">pH</label><input id="st-ph" type="number" step="0.01"></div>
+          <div class="field"><label for="st-alk">Alk</label><input id="st-alk" type="number" step="1"></div>
+          <div class="field"><label for="st-ch">CH</label><input id="st-ch" type="number" step="1"></div>
+          <div class="field"><label for="st-cya">CYA</label><input id="st-cya" type="number" step="1"></div>
+          <div class="field"><label for="st-salt">Salt</label><input id="st-salt" type="number" step="1"></div>
+          <div class="field"><label for="st-phos">Phos</label><input id="st-phos" type="number" step="1"></div>
+        </div>
+
+        <h4 style="font-size:13px;margin:8px 0 4px;">Taylor Readings</h4>
+        <div class="grid">
+          <div class="field"><label for="ty-fc">FC</label><input id="ty-fc" type="number" step="0.1"></div>
+          <div class="field"><label for="ty-ph">pH</label><input id="ty-ph" type="number" step="0.01"></div>
+          <div class="field"><label for="ty-alk">Alk</label><input id="ty-alk" type="number" step="1"></div>
+          <div class="field"><label for="ty-ch">CH</label><input id="ty-ch" type="number" step="1"></div>
+          <div class="field"><label for="ty-cya">CYA</label><input id="ty-cya" type="number" step="1"></div>
+          <div class="field"><label for="ty-salt">Salt</label><input id="ty-salt" type="number" step="1"></div>
+          <div class="field"><label for="ty-phos">Phos</label><input id="ty-phos" type="number" step="1"></div>
+        </div>
+
+        <h4 style="font-size:13px;margin:8px 0 4px;">Filter / Salt Cell Cleaning</h4>
+        <div class="grid">
+          <div class="field"><label for="filter-clean-date">Filter cleaned on</label><input id="filter-clean-date" type="date"></div>
+          <div class="field"><label for="salt-cell-date">Salt cell cleaned on</label><input id="salt-cell-date" type="date"></div>
+        </div>
+
+        <h4 style="font-size:13px;margin:8px 0 4px;">Visit Photos (after cleaning)</h4>
+        <div class="grid">
+          <div class="field">
+            <label for="visit-photos-input">Upload photos for this visit</label>
+            <input id="visit-photos-input" type="file" accept="image/*" multiple>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="add-visit-btn" class="small btn-primary" type="button">Add Visit</button>
+          <button id="clear-visit-form-btn" class="small btn-danger" type="button">Clear Form</button>
+        </div>
+        <small id="visit-form-status" style="display:block;margin-top:4px;color:#6b7280;"></small>
+      </div>
+
+      <!-- Visit History -->
+      <div class="section-card">
+        <h3>Visit History</h3>
+        <table class="visits-table" id="visits-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Status</th>
+              <th>SpinTouch</th>
+              <th>Taylor</th>
+              <th>Work / Notes / Chems / Photos</th>
+              <th>Meta</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <div class="footer-note">
+          Latest visits at the bottom. Service Report button uses the most recent visit for this client.
+        </div>
+      </div>
+
+      <!-- Service Report Output -->
+      <div class="section-card">
+        <h3>Service Report (Copy / Email)</h3>
+        <small>This text is generated from the latest visit. Copy into email or text to client.</small>
+        <textarea id="service-report-output" style="width:100%;min-height:120px;margin-top:6px;"></textarea>
+      </div>
+    </div>
+
+    <!-- Phosphates View -->
+    <div id="phos-view" style="display:none;">
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div>
+            <h2>Phosphate Readings – All Clients</h2>
+            <small>Each row shows SpinTouch / Taylor Phos for each visit.</small>
+          </div>
+          <button id="phos-back-btn" class="small btn-secondary" type="button">Back</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <table class="visits-table" id="phos-table">
+          <thead>
+            <tr>
+              <th>Client</th><th>Service Day</th><th>Date</th><th>SpinTouch Phos</th><th>Taylor Phos</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Calcium Hardness View -->
+    <div id="ch-view" style="display:none;">
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div>
+            <h2>Calcium Hardness – All Clients</h2>
+            <small>SpinTouch + Taylor CH per visit.</small>
+          </div>
+          <button id="ch-back-btn" class="small btn-secondary" type="button">Back</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <table class="visits-table" id="ch-table">
+          <thead>
+            <tr>
+              <th>Client</th><th>Service Day</th><th>Date</th><th>SpinTouch CH</th><th>Taylor CH</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Daily Chem View -->
+    <div id="daily-chem-view" style="display:none;">
+      <div class="section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+          <div>
+            <h2>Daily Chem – All Clients</h2>
+            <small>FC / pH / Alk from SpinTouch & Taylor.</small>
+          </div>
+          <button id="daily-chem-back-btn" class="small btn-secondary" type="button">Back</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <table class="visits-table" id="daily-chem-table">
+          <thead>
+            <tr>
+              <th>Client</th><th>Service Day</th><th>Date</th>
+              <th>ST FC</th><th>TY FC</th>
+              <th>ST pH</th><th>TY pH</th>
+              <th>ST Alk</th><th>TY Alk</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Calculator View -->
+    <div id="calculator-view" style="display:none;">
+      <div class="section-card">
+        <h2>Pool Water Chemistry Calculator</h2>
+        <small>Basic dosing estimates – always confirm with product label.</small>
+      </div>
+      <div class="section-card">
+        <h3>Pool Basics</h3>
+        <div class="grid">
+          <div class="field">
+            <label for="calc-volume">Pool volume (gallons)</label>
+            <input type="number" id="calc-volume" min="1000" step="100" placeholder="e.g. 15000">
+          </div>
+        </div>
+        <h3>Chemistry – Current vs Target</h3>
+        <div class="grid">
+          <div class="field">
+            <label>FC (ppm)</label>
+            <div class="grid">
+              <input id="calc-fc-current" type="number" step="0.1" placeholder="Current">
+              <input id="calc-fc-target" type="number" step="0.1" placeholder="Target">
+            </div>
+          </div>
+          <div class="field">
+            <label>pH</label>
+            <div class="grid">
+              <input id="calc-ph-current" type="number" step="0.01" placeholder="Current">
+              <input id="calc-ph-target" type="number" step="0.01" placeholder="Target">
+            </div>
+          </div>
+          <div class="field">
+            <label>TA (ppm)</label>
+            <div class="grid">
+              <input id="calc-ta-current" type="number" step="1" placeholder="Current">
+              <input id="calc-ta-target" type="number" step="1" placeholder="Target">
+            </div>
+          </div>
+          <div class="field">
+            <label>CH (ppm)</label>
+            <div class="grid">
+              <input id="calc-ch-current" type="number" step="10" placeholder="Current">
+              <input id="calc-ch-target" type="number" step="10" placeholder="Target">
+            </div>
+          </div>
+          <div class="field">
+            <label>CYA (ppm)</label>
+            <div class="grid">
+              <input id="calc-cya-current" type="number" step="1" placeholder="Current">
+              <input id="calc-cya-target" type="number" step="1" placeholder="Target">
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px;">
+          <button id="calc-clear-btn" class="small btn-secondary" type="button">Clear</button>
+          <button id="calc-calc-btn" class="small btn-primary" type="button">Calculate Adjustments</button>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>Recommended Adjustments (approximate)</h3>
+        <div id="calc-results" style="font-size:12px;white-space:pre-line;">
+Enter pool volume and at least one current + target pair, then tap “Calculate Adjustments.”
+        </div>
+        <div class="footer-note">
+          Field estimates only. Always verify labels, add in stages, and re-test.
+        </div>
+      </div>
+    </div>
+
+    <!-- Lee Assistant View -->
+    <div id="assistant-view" style="display:none;">
+      <div class="section-card">
+        <h2>Lee Assistant – Pool Problem Solver</h2>
+        <small>Uses your OpenAI API key. Stored only in this browser.</small>
+        <div class="grid" style="margin-top:6px;">
+          <div class="field">
+            <label for="assistant-api-key">OpenAI API key (starts with "sk-")</label>
+            <input type="password" id="assistant-api-key" placeholder="Paste your key here">
+          </div>
+        </div>
+      </div>
+      <div class="section-card">
+        <h3>Ask Lee</h3>
+        <small>Include pool size, surface, equipment, SpinTouch + Taylor readings, and the problem.</small>
+        <div class="grid" style="margin-top:6px;">
+          <div class="field" style="grid-column:1/-1;">
+            <label for="assistant-prompt">Your question</label>
+            <textarea id="assistant-prompt" placeholder="Example: 14k plaster salt pool, heater LO code, SpinTouch says..."></textarea>
+          </div>
+        </div>
+        <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="assistant-send-btn" class="small btn-primary" type="button">Ask Lee</button>
+          <button id="assistant-clear-btn" class="small btn-secondary" type="button">Clear Conversation</button>
+          <button id="assistant-back-btn" class="small btn-secondary" type="button">Back</button>
+        </div>
+        <small id="assistant-status" style="display:block;margin-top:4px;color:#6b7280;"></small>
+      </div>
+      <div class="section-card">
+        <h3>Conversation</h3>
+        <div id="assistant-messages" style="max-height:320px;overflow-y:auto;font-size:12px;border:1px solid #e5e7eb;border-radius:8px;padding:6px;background:#f9fafb;"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ========= DATA MODEL ========= */
+const STORAGE_KEY = "dragoo_services_full_v3";
+let db = {
+  clients: [],        // {id,name,address,notes,routeDay}
+  visits: [],         // per-visit records
+  partsNeeded: {},    // clientId -> string
+  equipmentPhotos: {} // clientId -> [dataUrl...]
+};
+let currentClientId = null;
+let currentFilterMode = "ALL"; // ALL or TODAY
+
+const ROUTE_DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday"];
+
+/* ========= HELPERS ========= */
+function uuid(){return Math.random().toString(16).slice(2)+Date.now().toString(16);}
+function saveDb(){localStorage.setItem(STORAGE_KEY,JSON.stringify(db));}
+function loadDb(){const raw=localStorage.getItem(STORAGE_KEY);if(raw){try{db=JSON.parse(raw)||db;}catch(e){console.error(e);}}}
+function todayIso(){return new Date().toISOString().slice(0,10);}
+function todayRouteDay(){
+  const d=new Date().getDay();
+  if(d===1)return"Monday";if(d===2)return"Tuesday";if(d===3)return"Wednesday";if(d===4)return"Thursday";if(d===5)return"Friday";
+  return null;
+}
+function getClient(id){return db.clients.find(c=>c.id===id)||null;}
+
+/* ========= VIEW SWITCHING ========= */
+function showOnly(id){
+  ["welcome","client-detail","phos-view","ch-view","daily-chem-view",
+   "calculator-view","assistant-view"].forEach(v=>{
+    const el=document.getElementById(v);
+    if(el)el.style.display=(v===id?"block":"none");
+  });
+}
+function updateFilterLabel(){
+  const label=document.getElementById("clients-filter-label");
+  const btn=document.getElementById("today-route-btn");
+  if(currentFilterMode==="ALL"){
+    label.textContent="Showing: All route days";
+    btn.classList.remove("btn-primary");btn.classList.add("btn-secondary");
+  }else{
+    const day=todayRouteDay();
+    if(day)label.textContent=`Showing: Today’s Route (${day})`;
+    else label.textContent="Showing: All route days (no Mon–Fri today)";
+    btn.classList.remove("btn-secondary");btn.classList.add("btn-primary");
+  }
+}
+
+/* ========= CLIENT LIST ========= */
+function renderClients(){
+  const listEl=document.getElementById("clients-list");
+  listEl.innerHTML="";
+  if(!db.clients.length){
+    listEl.innerHTML='<div style="font-size:12px;color:#6b7280;padding:6px 10px;">No clients yet. Add one below.</div>';
+    return;
+  }
+  let filterDay=null;
+  if(currentFilterMode==="TODAY") filterDay=todayRouteDay();
+  const groups={Monday:[],Tuesday:[],Wednesday:[],Thursday:[],Friday:[],Unassigned:[]};
+  db.clients.forEach(c=>{
+    const d=ROUTE_DAYS.includes(c.routeDay)?c.routeDay:"Unassigned";
+    groups[d].push(c);
+  });
+  ["Monday","Tuesday","Wednesday","Thursday","Friday","Unassigned"].forEach(day=>{
+    const list=groups[day];
+    if(!list.length)return;
+    if(filterDay && day!==filterDay)return;
+    const header=document.createElement("div");
+    header.className="route-day-header";
+    header.textContent=day==="Unassigned"?"Unassigned":day;
+    listEl.appendChild(header);
+    list.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+    list.forEach(c=>{
+      const div=document.createElement("div");
+      div.className="client-item"+(c.id===currentClientId?" active":"");
+      div.onclick=()=>selectClient(c.id);
+      const metaVisits=db.visits.filter(v=>v.clientId===c.id).length;
+      div.innerHTML=`<div>${c.name||"(No name)"}</div>
+        <div class="client-meta">${c.address||""}${metaVisits?` • ${metaVisits} visits`:""}</div>`;
+      listEl.appendChild(div);
+    });
+  });
+}
+
+/* ========= CLIENT FORM ========= */
+function clearClientForm(){
+  currentClientId=null;
+  document.getElementById("client-name").value="";
+  document.getElementById("client-address").value="";
+  document.getElementById("client-notes").value="";
+  document.getElementById("client-day").value="";
+  document.getElementById("client-form-status").textContent="Creating new client.";
+  document.getElementById("delete-client-btn").style.display="none";
+  showOnly("welcome");
+  renderClients();
+  updateBadgesForClient(null);
+}
+function saveClient(){
+  const name=document.getElementById("client-name").value.trim();
+  if(!name){alert("Client name is required.");return;}
+  const address=document.getElementById("client-address").value.trim();
+  const notes=document.getElementById("client-notes").value.trim();
+  const day=document.getElementById("client-day").value;
+  const statusEl=document.getElementById("client-form-status");
+  if(!currentClientId){
+    const id=uuid();
+    db.clients.push({id,name,address,notes,routeDay:day||""});
+    db.partsNeeded[id] = db.partsNeeded[id] || "";
+    db.equipmentPhotos[id] = db.equipmentPhotos[id] || [];
+    currentClientId=id;
+    statusEl.textContent="Client created.";
+  }else{
+    const c=getClient(currentClientId);
+    if(!c)return;
+    c.name=name;c.address=address;c.notes=notes;c.routeDay=day||"";
+    statusEl.textContent="Client updated.";
+  }
+  saveDb();
+  renderClients();
+  if(currentClientId)selectClient(currentClientId);
+}
+function deleteClient(){
+  if(!currentClientId){alert("No client selected.");return;}
+  const c=getClient(currentClientId);
+  if(!confirm(`Delete "${c?.name||"this client"}" and ALL its visits?`))return;
+  db.visits=db.visits.filter(v=>v.clientId!==currentClientId);
+  delete db.partsNeeded[currentClientId];
+  delete db.equipmentPhotos[currentClientId];
+  db.clients=db.clients.filter(c=>c.id!==currentClientId);
+  currentClientId=null;
+  saveDb();
+  renderClients();
+  clearClientForm();
+}
+
+/* ========= SELECT CLIENT ========= */
+function selectClient(id){
+  const c=getClient(id);if(!c)return;
+  currentClientId=id;
+  showOnly("client-detail");
+  document.getElementById("client-detail-name").textContent=c.name||"(No name)";
+  document.getElementById("client-detail-address").textContent=c.address||"";
+  document.getElementById("client-detail-notes").textContent=c.notes||"";
+  document.getElementById("client-detail-day").textContent=c.routeDay||"Unassigned";
+  document.getElementById("client-name").value=c.name||"";
+  document.getElementById("client-address").value=c.address||"";
+  document.getElementById("client-notes").value=c.notes||"";
+  document.getElementById("client-day").value=c.routeDay||"";
+  document.getElementById("client-form-status").textContent="Editing existing client.";
+  document.getElementById("delete-client-btn").style.display="inline-block";
+  document.getElementById("parts-needed").value=db.partsNeeded[id]||"";
+  renderEquipmentPhotos();
+  renderVisits();
+}
+
+/* ========= BADGES (FILTER / SALT) ========= */
+function updateBadgesForClient(clientId){
+  const fb=document.getElementById("last-filter-badge");
+  const sb=document.getElementById("last-salt-badge");
+  if(!clientId){fb.textContent="Last filter: —";sb.textContent="Last salt cell: —";return;}
+  const visits=db.visits.filter(v=>v.clientId===clientId);
+  let lastFilter=null,lastSalt=null;
+  visits.forEach(v=>{
+    if(v.filterCleanDate && (!lastFilter||v.filterCleanDate>lastFilter))lastFilter=v.filterCleanDate;
+    if(v.saltCellDate && (!lastSalt||v.saltCellDate>lastSalt))lastSalt=v.saltCellDate;
+  });
+  fb.textContent="Last filter: "+(lastFilter||"—");
+  sb.textContent="Last salt cell: "+(lastSalt||"—");
+}
+
+/* ========= PARTS NEEDED ========= */
+document.getElementById("parts-needed").addEventListener("input",()=>{
+  if(!currentClientId)return;
+  db.partsNeeded[currentClientId]=document.getElementById("parts-needed").value;
+  saveDb();
+});
+
+/* ========= EQUIPMENT PHOTOS ========= */
+function renderEquipmentPhotos(){
+  const wrap=document.getElementById("equipment-photos-preview");
+  wrap.innerHTML="";
+  if(!currentClientId)return;
+  const photos=db.equipmentPhotos[currentClientId]||[];
+  photos.forEach(dataUrl=>{
+    const img=document.createElement("img");
+    img.src=dataUrl;img.className="photo-thumb";
+    wrap.appendChild(img);
+  });
+}
+document.getElementById("equipment-photos-input").addEventListener("change",e=>{
+  if(!currentClientId){alert("Select a client first.");e.target.value="";return;}
+  const files=[...e.target.files];if(!files.length)return;
+  db.equipmentPhotos[currentClientId]=[];
+  files.forEach(file=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      db.equipmentPhotos[currentClientId].push(ev.target.result);
+      saveDb();renderEquipmentPhotos();
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value="";
+});
+
+/* ========= WORK COMPLETED ========= */
+const DEFAULT_WORK=["Brushed","Skimmed","Emptied Baskets","Vacuumed","Backwashed","Adjusted Chemicals"];
+let customWork=[];
+
+function renderWorkPills(){
+  const row=document.getElementById("work-completed-row");
+  row.innerHTML="";
+  DEFAULT_WORK.concat(customWork).forEach(label=>{
+    const pill=document.createElement("span");
+    pill.className="pill-work";
+    pill.textContent=label;
+    pill.onclick=()=>pill.classList.toggle("done"); // tap = mark done
+    row.appendChild(pill);
+  });
+}
+document.getElementById("work-add-btn").addEventListener("click",()=>{
+  const input=document.getElementById("work-custom");
+  const v=input.value.trim();
+  if(!v)return;
+  customWork.push(v);
+  input.value="";
+  renderWorkPills();
+});
+
+/* ========= VISIT FORM ========= */
+function clearVisitForm(){
+  ["visit-notes","visit-problems","visit-chemicals",
+   "filter-clean-date","salt-cell-date",
+   "st-fc","st-ph","st-alk","st-ch","st-cya","st-salt","st-phos",
+   "ty-fc","ty-ph","ty-alk","ty-ch","ty-cya","ty-salt","ty-phos"
+  ].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  document.getElementById("visit-date").value=todayIso();
+  document.getElementById("visit-status").value="Completed";
+  document.getElementById("visit-photos-input").value="";
+  document.querySelectorAll(".pill-work").forEach(p=>p.classList.remove("done"));
+  document.getElementById("visit-form-status").textContent="";
+}
+function numOrNull(id){
+  const el=document.getElementById(id);if(!el)return null;
+  const v=el.value.trim();if(v==="")return null;
+  const n=Number(v);return isNaN(n)?null:n;
+}
+function processVisitPhotos(files){
+  return new Promise(resolve=>{
+    if(!files||!files.length)return resolve([]);
+    const max=4,result=[];let remaining=Math.min(files.length,max);
+    [...files].slice(0,max).forEach(file=>{
+      const reader=new FileReader();
+      reader.onload=e=>{
+        result.push({name:file.name,dataUrl:e.target.result});
+        remaining--;if(!remaining)resolve(result);
+      };
+      reader.onerror=()=>{remaining--;if(!remaining)resolve(result);};
+      reader.readAsDataURL(file);
+    });
+  });
+}
+async function addVisit(){
+  if(!currentClientId){alert("Select a client first.");return;}
+  const date=document.getElementById("visit-date").value||"";
+  if(!date && !confirm("No date set. Save visit anyway?"))return;
+  const status=document.getElementById("visit-status").value||"Completed";
+  const notes=document.getElementById("visit-notes").value.trim();
+  const problems=document.getElementById("visit-problems").value.trim();
+  const chemicals=document.getElementById("visit-chemicals").value.trim();
+  const filterCleanDate=document.getElementById("filter-clean-date").value||null;
+  const saltCellDate=document.getElementById("salt-cell-date").value||null;
+
+  const spin={
+    fc:numOrNull("st-fc"),ph:numOrNull("st-ph"),alk:numOrNull("st-alk"),
+    ch:numOrNull("st-ch"),cya:numOrNull("st-cya"),salt:numOrNull("st-salt"),
+    phos:numOrNull("st-phos")
+  };
+  const taylor={
+    fc:numOrNull("ty-fc"),ph:numOrNull("ty-ph"),alk:numOrNull("ty-alk"),
+    ch:numOrNull("ty-ch"),cya:numOrNull("ty-cya"),salt:numOrNull("ty-salt"),
+    phos:numOrNull("ty-phos")
+  };
+  const hasSpin=Object.values(spin).some(v=>v!==null);
+  const hasTaylor=Object.values(taylor).some(v=>v!==null);
+  const anyText=notes||problems||chemicals||filterCleanDate||saltCellDate;
+  if(!hasSpin && !hasTaylor && !anyText){
+    alert("No readings or notes entered. Nothing to save.");return;
+  }
+  const workDone=[...document.querySelectorAll(".pill-work.done")].map(p=>p.textContent);
+  const photoFiles=document.getElementById("visit-photos-input").files;
+  const photos=await processVisitPhotos(photoFiles);
+
+  db.visits.push({
+    id:uuid(),
+    clientId:currentClientId,
+    date,
+    status,
+    notes,
+    problems,
+    chemicals,
+    filterCleanDate,
+    saltCellDate,
+    spinTouch:hasSpin?spin:null,
+    taylor:hasTaylor?taylor:null,
+    workCompleted:workDone,
+    photos
+  });
+  saveDb();
+  renderVisits();
+  updateBadgesForClient(currentClientId);
+  clearVisitForm();
+  document.getElementById("visit-form-status").textContent="Visit saved.";
+}
+
+/* ========= VISIT HISTORY ========= */
+function renderVisits(){
+  const tbody=document.querySelector("#visits-table tbody");
+  tbody.innerHTML="";
+  if(!currentClientId){updateBadgesForClient(null);return;}
+  const visits=db.visits.filter(v=>v.clientId===currentClientId)
+    .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  updateBadgesForClient(currentClientId);
+  if(!visits.length){
+    const r=document.createElement("tr");
+    const c=document.createElement("td");
+    c.colSpan=6;c.style.fontSize="12px";c.style.color="#6b7280";
+    c.textContent="No visits recorded yet.";
+    r.appendChild(c);tbody.appendChild(r);return;
+  }
+  visits.forEach(v=>{
+    const r=document.createElement("tr");
+    const tdDate=document.createElement("td");tdDate.textContent=v.date||"";r.appendChild(tdDate);
+    const tdStatus=document.createElement("td");tdStatus.textContent=v.status||"";r.appendChild(tdStatus);
+
+    const tdSt=document.createElement("td");
+    if(v.spinTouch){
+      const s=v.spinTouch;
+      tdSt.innerHTML=`FC: ${s.fc??""}<br>pH: ${s.ph??""}<br>Alk: ${s.alk??""}<br>CH: ${s.ch??""}<br>CYA: ${s.cya??""}<br>Salt: ${s.salt??""}<br>Phos: ${s.phos??""}`;
+    }else tdSt.textContent="—";
+    r.appendChild(tdSt);
+
+    const tdTy=document.createElement("td");
+    if(v.taylor){
+      const t=v.taylor;
+      tdTy.innerHTML=`FC: ${t.fc??""}<br>pH: ${t.ph??""}<br>Alk: ${t.alk??""}<br>CH: ${t.ch??""}<br>CYA: ${t.cya??""}<br>Salt: ${t.salt??""}<br>Phos: ${t.phos??""}`;
+    }else tdTy.textContent="—";
+    r.appendChild(tdTy);
+
+    const tdNotes=document.createElement("td");
+    const work=v.workCompleted?.length?`<strong>Work:</strong> ${v.workCompleted.join(", ")}<br>`:"";
+    const notes=v.notes?`<strong>Notes:</strong> ${v.notes}<br>`:"";
+    const probs=v.problems?`<strong>Problems:</strong> ${v.problems}<br>`:"";
+    const chems=v.chemicals?`<strong>Chems:</strong> ${v.chemicals}<br>`:"";
+    const filt=v.filterCleanDate?`<strong>Filter cleaned:</strong> ${v.filterCleanDate}<br>`:"";
+    const salt=v.saltCellDate?`<strong>Salt cell cleaned:</strong> ${v.saltCellDate}<br>`:"";
+    const photosHtml=v.photos && v.photos.length
+      ? `<strong>Photos:</strong><br>`+v.photos.map(p=>`<img src="${p.dataUrl}" class="photo-thumb">`).join("")
+      : "";
+    tdNotes.innerHTML=work+notes+probs+chems+filt+salt+photosHtml;
+    r.appendChild(tdNotes);
+
+    const tdMeta=document.createElement("td");
+    tdMeta.innerHTML=`<span class="badge">ID: ${v.id.slice(0,6)}</span>`;
+    r.appendChild(tdMeta);
+
+    tbody.appendChild(r);
+  });
+}
+
+/* ========= SUMMARY TABLES ========= */
+function buildRowsForSummary(mapper,tbody,emptyMsg,cols){
+  tbody.innerHTML="";
+  if(!db.visits.length||!db.clients.length){
+    const r=document.createElement("tr");
+    const c=document.createElement("td");
+    c.colSpan=cols;c.style.fontSize="12px";c.style.color="#6b7280";c.textContent=emptyMsg;
+    r.appendChild(c);tbody.appendChild(r);return;
+  }
+  const rows=db.visits.map(v=>{
+    const c=getClient(v.clientId);if(!c)return null;
+    return mapper(v,c);
+  }).filter(Boolean).sort((a,b)=>{
+    const order=d=>{const i=ROUTE_DAYS.indexOf(d);return i===-1?99:i};
+    const d1=order(a.routeDay),d2=order(b.routeDay);
+    if(d1!==d2)return d1-d2;
+    const n=a.clientName.localeCompare(b.clientName);if(n!==0)return n;
+    return (a.date||"").localeCompare(b.date||"");
+  });
+  if(!rows.length){
+    const r=document.createElement("tr");
+    const c=document.createElement("td");
+    c.colSpan=cols;c.style.fontSize="12px";c.style.color="#6b7280";c.textContent=emptyMsg;
+    r.appendChild(c);tbody.appendChild(r);return;
+  }
+  rows.forEach(rdata=>{
+    const r=document.createElement("tr");
+    Object.values(rdata).forEach(val=>{
+      const c=document.createElement("td");c.textContent=val==null?"":val;r.appendChild(c);
+    });
+    tbody.appendChild(r);
+  });
+}
+function renderPhosTable(){
+  const tbody=document.querySelector("#phos-table tbody");
+  buildRowsForSummary(
+    (v,c)=>{
+      const st=v.spinTouch?.phos??"";const ty=v.taylor?.phos??"";
+      const day=ROUTE_DAYS.includes(c.routeDay)?c.routeDay:"Unassigned";
+      return {clientName:c.name||"(No name)",routeDay:day,date:v.date||"",stPhos:st,tyPhos:ty};
+    },
+    tbody,"No phosphate readings yet.",5
+  );
+}
+function renderChTable(){
+  const tbody=document.querySelector("#ch-table tbody");
+  buildRowsForSummary(
+    (v,c)=>{
+      const st=v.spinTouch?.ch??"";const ty=v.taylor?.ch??"";
+      const day=ROUTE_DAYS.includes(c.routeDay)?c.routeDay:"Unassigned";
+      return {clientName:c.name||"(No name)",routeDay:day,date:v.date||"",stCh:st,tyCh:ty};
+    },
+    tbody,"No CH readings yet.",5
+  );
+}
+function renderDailyChemTable(){
+  const tbody=document.querySelector("#daily-chem-table tbody");
+  buildRowsForSummary(
+    (v,c)=>{
+      const st=v.spinTouch||{};const ty=v.taylor||{};
+      const day=ROUTE_DAYS.includes(c.routeDay)?c.routeDay:"Unassigned";
+      return {clientName:c.name||"(No name)",routeDay:day,date:v.date||"",
+        stFc:st.fc??"",tyFc:ty.fc??"",stPh:st.ph??"",tyPh:ty.ph??"",stAlk:st.alk??"",tyAlk:ty.alk??""};
+    },
+    tbody,"No chemistry readings yet.",9
+  );
+}
+
+/* ========= SERVICE REPORT ========= */
+function generateServiceReport(){
+  if(!currentClientId){alert("Select a client first.");return;}
+  const c=getClient(currentClientId);
+  const visits=db.visits.filter(v=>v.clientId===currentClientId)
+    .sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  if(!visits.length){alert("No visits for this client yet.");return;}
+  const v=visits[visits.length-1];
+  const lines=[];
+  lines.push(`Client: ${c.name||""}`);
+  lines.push(`Address: ${c.address||""}`);
+  lines.push(`Service Day: ${c.routeDay||"Unassigned"}`);
+  lines.push(`Visit Date: ${v.date||""}`);
+  lines.push(`Visit Status: ${v.status||""}`);
+  lines.push("");
+  lines.push("Readings – SpinTouch:");
+  if(v.spinTouch){
+    lines.push(`  FC: ${v.spinTouch.fc??""}  pH: ${v.spinTouch.ph??""}  Alk: ${v.spinTouch.alk??""}`);
+    lines.push(`  CH: ${v.spinTouch.ch??""}  CYA: ${v.spinTouch.cya??""}  Salt: ${v.spinTouch.salt??""}`);
+    lines.push(`  Phos: ${v.spinTouch.phos??""}`);
+  }else lines.push("  (not recorded)");
+  lines.push("Readings – Taylor:");
+  if(v.taylor){
+    lines.push(`  FC: ${v.taylor.fc??""}  pH: ${v.taylor.ph??""}  Alk: ${v.taylor.alk??""}`);
+    lines.push(`  CH: ${v.taylor.ch??""}  CYA: ${v.taylor.cya??""}  Salt: ${v.taylor.salt??""}`);
+    lines.push(`  Phos: ${v.taylor.phos??""}`);
+  }else lines.push("  (not recorded)");
+  lines.push("");
+  lines.push("Work Completed:");
+  if(v.workCompleted && v.workCompleted.length)lines.push("  "+v.workCompleted.join(", "));
+  else lines.push("  (not recorded)");
+  lines.push("");
+  lines.push("Chemicals Added:");
+  lines.push(v.chemicals?`  ${v.chemicals}`:"  (not recorded)");
+  lines.push("");
+  lines.push("Notes:");
+  lines.push(v.notes?`  ${v.notes}`:"  (none)");
+  lines.push("");
+  lines.push("Problems / Follow-ups:");
+  lines.push(v.problems?`  ${v.problems}`:"  (none)");
+  lines.push("");
+  lines.push(`Parts Needed (running list):`);
+  lines.push(db.partsNeeded[currentClientId]?`  ${db.partsNeeded[currentClientId]}`:"  (none)");
+  lines.push("");
+  if(v.photos && v.photos.length)lines.push(`Photos this visit: ${v.photos.length} image(s) attached in technician log.`);
+  const text=lines.join("\n");
+  document.getElementById("service-report-output").value=text;
+
+  // Open print window so you can "Save as PDF"
+  const w=window.open("","_blank","width=600,height=800");
+  if(w){
+    w.document.write(`<pre style="font-family:system-ui,monospace;font-size:12px;white-space:pre-wrap;">${text.replace(/</g,"&lt;")}</pre>`);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+}
+
+/* ========= MAP BUTTONS ========= */
+document.getElementById("open-maps-btn").addEventListener("click",()=>{
+  if(!currentClientId)return;
+  const c=getClient(currentClientId);
+  if(!c.address){alert("No address on file for this client.");return;}
+  const url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address);
+  window.open(url,"_blank");
+});
+document.getElementById("navigate-maps-btn").addEventListener("click",()=>{
+  if(!currentClientId)return;
+  const c=getClient(currentClientId);
+  if(!c.address){alert("No address on file for this client.");return;}
+  const url="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(c.address);
+  window.open(url,"_blank");
+});
+
+/* ========= CALCULATOR ========= */
+function calcNum(id){const v=parseFloat(document.getElementById(id).value);return isNaN(v)?null:v;}
+function calcReset(){
+  ["calc-volume","calc-fc-current","calc-fc-target","calc-ph-current","calc-ph-target",
+   "calc-ta-current","calc-ta-target","calc-ch-current","calc-ch-target",
+   "calc-cya-current","calc-cya-target"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
+  document.getElementById("calc-results").textContent=
+    'Enter pool volume and at least one current + target pair, then tap “Calculate Adjustments.”';
+}
+function calcAdjust(){
+  const volume=calcNum("calc-volume");
+  if(!volume||volume<1000){
+    document.getElementById("calc-results").textContent="Please enter a valid pool volume (≥ 1,000 gallons).";
+    return;
+  }
+  const vFactor10k=volume/10000;
+  const out=[];
+  function fmt(x,d){return Number(x.toFixed(d));}
+
+  const fcC=calcNum("calc-fc-current"),fcT=calcNum("calc-fc-target");
+  if(fcC!==null&&fcT!==null){
+    const d=fcT-fcC;
+    if(Math.abs(d)<0.1)out.push("• FC already within ~0.1 ppm of target.");
+    else if(d>0){
+      const gal=vFactor10k*(d/10);const oz=gal*128;
+      out.push(`• Raise FC by ~${fmt(d,1)} ppm: ~${fmt(gal,2)} gal (${fmt(oz,0)} fl oz) of 10% liquid chlorine.`);
+    }else out.push(`• FC above target by ~${fmt(Math.abs(d),1)} ppm – let drift down or dilute.`);
+  }
+
+  const phC=calcNum("calc-ph-current"),phT=calcNum("calc-ph-target");
+  if(phC!==null&&phT!==null){
+    const d=phT-phC;
+    if(Math.abs(d)<0.02)out.push("• pH already very close to target.");
+    else if(d<0){
+      const drop=phC-phT;
+      const units=drop/0.2;
+      const oz=vFactor10k*units*12;
+      out.push(`• Lower pH from ${phC} to ${phT}: ~${fmt(oz,0)} fl oz of 31.45% muriatic acid (in portions).`);
+    }else out.push(`• pH below target – raise with soda ash / pH increaser per label.`);
+  }
+
+  const taC=calcNum("calc-ta-current"),taT=calcNum("calc-ta-target");
+  if(taC!==null&&taT!==null){
+    const d=taT-taC;
+    if(Math.abs(d)<5)out.push("• TA within ~5 ppm of target.");
+    else if(d>0){
+      const lbs=vFactor10k*(d/10)*1.4;
+      out.push(`• Raise TA by ~${fmt(d,0)} ppm: ~${fmt(lbs,2)} lb baking soda.`);
+    }else out.push(`• TA above target – typically lower using acid + aeration cycle.`);
+  }
+
+  const chC=calcNum("calc-ch-current"),chT=calcNum("calc-ch-target");
+  if(chC!==null&&chT!==null){
+    const d=chT-chC;
+    if(Math.abs(d)<10)out.push("• CH within ~10 ppm of target.");
+    else if(d>0){
+      const lbs=vFactor10k*(d/10)*1.25;
+      out.push(`• Raise CH by ~${fmt(d,0)} ppm: ~${fmt(lbs,2)} lb calcium chloride.`);
+    }else out.push("• CH above target – dilution with fresh water is only reliable way down.");
+  }
+
+  const cyaC=calcNum("calc-cya-current"),cyaT=calcNum("calc-cya-target");
+  if(cyaC!==null&&cyaT!==null){
+    const d=cyaT-cyaC;
+    if(Math.abs(d)<5)out.push("• CYA within ~5 ppm of target.");
+    else if(d>0){
+      const lbs=vFactor10k*(d/12);
+      out.push(`• Raise CYA by ~${fmt(d,0)} ppm: ~${fmt(lbs,2)} lb dry stabilizer (cyanuric acid).`);
+    }else out.push("• CYA above target – usually requires partial drain/refill.");
+  }
+
+  document.getElementById("calc-results").textContent=out.length?out.join("\n"):"No valid current + target pairs entered.";
+}
+
+/* ========= LEE ASSISTANT ========= */
+let assistantMessages=[];
+const OPENAI_KEY_STORAGE="dragoo_openai_key";
+function renderAssistantMessages(){
+  const box=document.getElementById("assistant-messages");
+  box.innerHTML="";
+  if(!assistantMessages.length){
+    box.innerHTML='<div style="font-size:12px;color:#6b7280;padding:4px;">No messages yet. Ask Lee a question above.</div>';
+    return;
+  }
+  assistantMessages.forEach(m=>{
+    const wrap=document.createElement("div");
+    wrap.style.marginBottom="6px";
+    const role=document.createElement("div");
+    role.style.fontSize="10px";role.style.fontWeight="700";role.style.color="#374151";
+    role.textContent=m.role==="user"?"You":"Lee";
+    const bubble=document.createElement("div");
+    bubble.style.padding="6px 8px";bubble.style.borderRadius="8px";
+    bubble.style.background=m.role==="user"?"#dbeafe":"#e5e7eb";
+    bubble.textContent=m.content;
+    wrap.appendChild(role);wrap.appendChild(bubble);
+    box.appendChild(wrap);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+async function sendAssistant(){
+  const keyInput=document.getElementById("assistant-api-key");
+  const promptEl=document.getElementById("assistant-prompt");
+  const statusEl=document.getElementById("assistant-status");
+  const key=(keyInput.value||"").trim();
+  const prompt=(promptEl.value||"").trim();
+  if(!key){statusEl.textContent="Paste your OpenAI API key first.";return;}
+  if(!prompt){statusEl.textContent="Type a question first.";return;}
+  try{localStorage.setItem(OPENAI_KEY_STORAGE,key);}catch(e){}
+  assistantMessages.push({role:"user",content:prompt});
+  renderAssistantMessages();
+  promptEl.value="";
+  statusEl.textContent="Asking Lee...";
+  try{
+    const resp=await fetch("https://api.openai.com/v1/chat/completions",{
+      method:"POST",
+      headers:{ "Content-Type":"application/json","Authorization":"Bearer "+key},
+      body:JSON.stringify({
+        model:"gpt-4.1-mini",
+        messages:[
+          {role:"system",content:"You are Lee, a pool service expert in Texas helping Darrell from Dragoo Services. Give clear, practical, step-by-step answers for residential pools, SpinTouch vs Taylor, heaters, phosphates, and salt systems."},
+          ...assistantMessages
+        ]
+      })
+    });
+    if(!resp.ok){
+      statusEl.textContent="Error from OpenAI API. Check key / usage.";
+      console.error(await resp.text());
+      return;
+    }
+    const data=await resp.json();
+    const answer=data.choices?.[0]?.message?.content||"No response content.";
+    assistantMessages.push({role:"assistant",content:answer});
+    renderAssistantMessages();
+    statusEl.textContent="Answer received.";
+  }catch(e){
+    console.error(e);
+    statusEl.textContent="Network error talking to OpenAI.";
+  }
+}
+
+/* ========= INIT ========= */
+document.addEventListener("DOMContentLoaded",()=>{
+  loadDb();
+  renderClients();
+  updateFilterLabel();
+  renderWorkPills();
+  document.getElementById("visit-date").value=todayIso();
+
+  // client buttons
+  document.getElementById("save-client-btn").onclick=saveClient;
+  document.getElementById("new-client-btn").onclick=clearClientForm;
+  document.getElementById("delete-client-btn").onclick=deleteClient;
+
+  // visits
+  document.getElementById("add-visit-btn").onclick=addVisit;
+  document.getElementById("clear-visit-form-btn").onclick=clearVisitForm;
+
+  // backup
+  document.getElementById("export-btn").onclick=()=>{
+    const blob=new Blob([JSON.stringify(db,null,2)],{type:"application/json"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;a.download="dragoo_services_backup.json";
+    document.body.appendChild(a);a.click();a.remove();
+    URL.revokeObjectURL(url);
+  };
+  document.getElementById("import-file").addEventListener("change",e=>{
+    const file=e.target.files[0];if(!file)return;
+    if(!confirm("Import this backup and replace current data?")){e.target.value="";return;}
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      try{
+        const parsed=JSON.parse(ev.target.result);
+        if(!parsed.clients||!parsed.visits)if(!confirm("File doesn't look like a Dragoo backup. Import anyway?"))return;
+        db=parsed;currentClientId=null;saveDb();
+        renderClients();updateFilterLabel();showOnly("welcome");
+        document.getElementById("parts-needed").value="";
+        renderEquipmentPhotos();renderVisits();
+        alert("Import complete.");
+      }catch(err){alert("Error reading JSON file.");console.error(err);}
+    };
+    reader.readAsText(file);
+    e.target.value="";
+  });
+
+  // header view buttons
+  document.getElementById("phos-view-btn").onclick=()=>{renderPhosTable();showOnly("phos-view");};
+  document.getElementById("phos-back-btn").onclick=()=>{currentClientId?showOnly("client-detail"):showOnly("welcome");};
+  document.getElementById("ch-view-btn").onclick=()=>{renderChTable();showOnly("ch-view");};
+  document.getElementById("ch-back-btn").onclick=()=>{currentClientId?showOnly("client-detail"):showOnly("welcome");};
+  document.getElementById("daily-chem-view-btn").onclick=()=>{renderDailyChemTable();showOnly("daily-chem-view");};
+  document.getElementById("daily-chem-back-btn").onclick=()=>{currentClientId?showOnly("client-detail"):showOnly("welcome");};
+  document.getElementById("calculator-view-btn").onclick=()=>{showOnly("calculator-view");};
+  document.getElementById("assistant-view-btn").onclick=()=>{showOnly("assistant-view");renderAssistantMessages();};
+  document.getElementById("assistant-back-btn").onclick=()=>{currentClientId?showOnly("client-detail"):showOnly("welcome");};
+
+  // today route toggle
+  document.getElementById("today-route-btn").onclick=()=>{
+    currentFilterMode=currentFilterMode==="ALL"?"TODAY":"ALL";
+    updateFilterLabel();renderClients();
+  };
+
+  // calculator
+  document.getElementById("calc-clear-btn").onclick=calcReset;
+  document.getElementById("calc-calc-btn").onclick=calcAdjust;
+
+  // service report
+  document.getElementById("generate-report-btn").onclick=generateServiceReport;
+
+  // Lee assistant
+  const storedKey=localStorage.getItem(OPENAI_KEY_STORAGE);
+  if(storedKey)document.getElementById("assistant-api-key").value=storedKey;
+  document.getElementById("assistant-send-btn").onclick=sendAssistant;
+  document.getElementById("assistant-clear-btn").onclick=()=>{assistantMessages=[];renderAssistantMessages();document.getElementById("assistant-status").textContent="Conversation cleared.";};
+});
+</script>
+</body>
+</html>
